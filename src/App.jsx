@@ -1,16 +1,15 @@
-// AETR Deník v1.3 – localStorage (bez přihlášení) + tachograph SVG icons
+// AETR Deník v2.0 – hlídání limitů podle zápisů, vzhled „Tachograf“
 import { useState, useEffect, useRef } from 'react'
 
 // ─── TACHOGRAPH SVG ICONS (EU Reg. 561/2006) ─────────────────────────────────
 function IconDrive({ size=20, color='currentColor' }) {
-  // Steering wheel: outer ring + center hub + three spokes
+  // Tachograf – řízení: kruh, vodorovná osa, malý kroužek uprostřed
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="2.5" fill={color} stroke="none" />
-      <line x1="9.5" y1="12" x2="3" y2="12" />
-      <line x1="14.5" y1="12" x2="21" y2="12" />
-      <line x1="12" y1="14.5" x2="12" y2="21" />
+      <circle cx="12" cy="12" r="2.6" />
+      <line x1="3" y1="12" x2="9.4" y2="12" />
+      <line x1="14.6" y1="12" x2="21" y2="12" />
     </svg>
   )
 }
@@ -28,14 +27,11 @@ function IconWork({ size=20, color='currentColor' }) {
 }
 
 function IconRest({ size=20, color='currentColor' }) {
-  // Bed: headboard, mattress, foot leg, pillow
+  // Tachograf – přestávka / odpočinek: postel
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="3" y1="6" x2="3" y2="19" />
-      <line x1="3" y1="15" x2="21" y2="15" />
-      <line x1="21" y1="15" x2="21" y2="19" />
-      <path d="M10 15 V11 H19 A2 2 0 0 1 21 13 V15" />
-      <rect x="5" y="11" width="3.5" height="2.5" rx="1" fill={color} stroke="none" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
+      <polyline points="3,5 3,19" />
+      <polyline points="3,13 21,13 21,19" />
     </svg>
   )
 }
@@ -79,7 +75,7 @@ const TACHO_ICON = {
 
 // ─── CONSTANTS ───────────────────────────────────────────────────────────────
 const ACT = {
-  drive:    { label: 'Řízení',            color: '#3B82F6', tacho: true  },
+  drive:    { label: 'Řízení',            color: '#4DA3FF', tacho: true  },
   break:    { label: 'Přestávka',         color: '#F59E0B', tacho: true  },
   rest:     { label: 'Odpočinek',         color: '#10B981', tacho: true  },
   available:{ label: 'Dostupnost (POA)',  color: '#64748B', tacho: true  },
@@ -149,7 +145,7 @@ function calcAETR(shifts7) {
         if (contDrive > contDriveMax) contDriveMax = contDrive
         splitBreakParts = []
       } else if (['load','unload','fuel','other','vehicle'].includes(a.type)) {
-        weekWork += dur; contDrive = 0
+        weekWork += dur
       } else if (a.type === 'break') {
         splitBreakParts.push(dur)
         const total = splitBreakParts.reduce((s,x)=>s+x,0)
@@ -179,19 +175,39 @@ function calcAETR(shifts7) {
 
 // Styles
 const S = {
-  app: { minHeight: '100vh', background: '#0F172A', color: '#E2E8F0', fontFamily: 'system-ui,sans-serif' },
-  header: { background: '#1E293B', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #334155' },
-  logo: { fontSize: 22, fontWeight: 700, color: '#60A5FA' },
+  app: { minHeight: '100vh', background: '#0B0F14', color: '#E2E8F0', fontFamily: "'Barlow', system-ui, sans-serif" },
+  header: { background: '#151B23', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #263140' },
+  logo: { fontSize: 22, fontWeight: 700, color: '#8CC4FF' },
   btn: (v='primary') => ({
     padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 13,
-    background: v==='primary'?'#3B82F6':v==='danger'?'#EF4444':v==='green'?'#10B981':'#334155',
+    background: v==='primary'?'#4DA3FF':v==='danger'?'#EF4444':v==='green'?'#10B981':'#263140',
     color: '#fff'
   }),
-  input: { background: '#1E293B', border: '1px solid #334155', borderRadius: 8, padding: '8px 12px', color: '#E2E8F0', fontSize: 14, width: '100%', boxSizing: 'border-box' },
-  card: { background: '#1E293B', borderRadius: 12, padding: 16, marginBottom: 12 },
+  input: { background: '#151B23', border: '1px solid #263140', borderRadius: 8, padding: '8px 12px', color: '#E2E8F0', fontSize: 14, width: '100%', boxSizing: 'border-box' },
+  card: { background: '#151B23', border: '1px solid #1F2934', borderRadius: 14, padding: 16, marginBottom: 12 },
   row: { display: 'flex', gap: 8, alignItems: 'center' },
   label: { color: '#94A3B8', fontSize: 12, marginBottom: 4 },
   tag: (color) => ({ background: color+'33', color, borderRadius: 6, padding: '2px 8px', fontSize: 12, fontWeight: 600 }),
+}
+
+// ─── VÝBĚR ČASU (vždy 24 h, nezávisle na nastavení telefonu) ────────────────
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
+const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'))
+function TimeField({ value, onChange, big = false, label }) {
+  const [h, m] = (value || '00:00').split(':')
+  const sel = { ...S.input, width:'auto', flex:'1 1 0', minWidth:0, textAlign:'center', textAlignLast:'center', appearance:'none', WebkitAppearance:'none',
+    cursor:'pointer', fontVariantNumeric:'tabular-nums', ...(big ? { fontSize:24, fontWeight:600, minHeight:56, padding:'10px 6px', background:'#0B0F14' } : { fontSize:15, padding:'8px 4px' }) }
+  return (
+    <div style={{ display:'flex', alignItems:'center', gap:4, minWidth:0, flex:'1 0 92px' }}>
+      <select aria-label={`${label || 'Čas'} – hodiny`} style={sel} value={h} onChange={e => onChange(`${e.target.value}:${m}`)}>
+        {HOURS.map(x => <option key={x} value={x}>{x}</option>)}
+      </select>
+      <span style={{ fontWeight:700, fontSize: big ? 24 : 15 }}>:</span>
+      <select aria-label={`${label || 'Čas'} – minuty`} style={sel} value={m} onChange={e => onChange(`${h}:${e.target.value}`)}>
+        {MINUTES.map(x => <option key={x} value={x}>{x}</option>)}
+      </select>
+    </div>
+  )
 }
 
 // ─── ACTIVITY PICKER (custom dropdown – <option> can't render SVG) ──────────
@@ -215,15 +231,15 @@ function ActivityPicker({ value, onChange }) {
         style={{ ...S.input, padding:'6px 8px', display:'flex', alignItems:'center', gap:8, cursor:'pointer', textAlign:'left' }}>
         {TACHO_ICON[value](16, cur.color)}
         <span style={{ flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{cur.label}</span>
-        <span style={{ color:'#64748B', fontSize:10 }}>▼</span>
+        <span style={{ color:'#8B98A8', fontSize:10 }}>▼</span>
       </button>
       {open && (
         <div style={{ position:'absolute', top:'calc(100% + 4px)', left:0, right:0, minWidth:200, zIndex:10,
-          background:'#1E293B', border:'1px solid #334155', borderRadius:8, padding:4, boxShadow:'0 8px 24px #00000066' }}>
+          background:'#151B23', border:'1px solid #263140', borderRadius:8, padding:4, boxShadow:'0 8px 24px #00000066' }}>
           {Object.entries(ACT).map(([k,v]) => (
             <button key={k} type="button" onClick={() => { onChange(k); setOpen(false) }}
               style={{ display:'flex', alignItems:'center', gap:8, width:'100%', padding:'7px 8px', border:'none', borderRadius:6,
-                background: k===value ? '#3B82F6' : 'transparent', color:'#E2E8F0', fontSize:14, cursor:'pointer', textAlign:'left' }}>
+                background: k===value ? '#4DA3FF' : 'transparent', color:'#E2E8F0', fontSize:14, cursor:'pointer', textAlign:'left' }}>
               {TACHO_ICON[k](16, k===value ? '#fff' : v.color)}
               {v.label}
             </button>
@@ -291,7 +307,7 @@ function ShiftModal({ date, shift, onSave, onClose }) {
 
   return (
     <div style={{ position:'fixed', inset:0, background:'#00000088', zIndex:100, display:'flex', alignItems:'flex-start', justifyContent:'center', overflowY:'auto', padding: '20px 0' }}>
-      <div style={{ background:'#1E293B', borderRadius:16, width:'95%', maxWidth:540, padding:20 }}>
+      <div style={{ background:'#151B23', borderRadius:16, width:'95%', maxWidth:540, padding:20 }}>
         <div style={{ ...S.row, marginBottom:16, justifyContent:'space-between' }}>
           <div style={{ fontWeight:700, fontSize:16 }}>
             {DAYS_CS[parseDate(date).getDay()]} {parseDate(date).getDate()}. {MONTHS_CS[parseDate(date).getMonth()]}
@@ -315,7 +331,7 @@ function ShiftModal({ date, shift, onSave, onClose }) {
           </div>
           <div>
             <div style={S.label}>Začátek cyklu (čas)</div>
-            <input style={S.input} type="time" value={cycleStart} onChange={e=>setCycleStart(e.target.value || '00:00')} />
+            <TimeField label="Začátek cyklu" value={cycleStart} onChange={setCycleStart} />
           </div>
         </div>
 
@@ -328,17 +344,17 @@ function ShiftModal({ date, shift, onSave, onClose }) {
         {/* Metrics */}
         <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:6, marginBottom:16 }}>
           {[
-            ['Řízení','drive',m.drive,'#3B82F6'],
+            ['Řízení','drive',m.drive,'#4DA3FF'],
             ['Práce','work',m.work,'#8B5CF6'],
             ['Odp.','rest',m.rest,'#10B981'],
             ['Přest.','pause',m.pause,'#F59E0B'],
             ['POA','poa',m.poa,'#64748B']
           ].map(([l,k,v,c])=>(
-            <div key={l} style={{ background:'#0F172A', borderRadius:8, padding:'8px 6px', textAlign:'center' }}>
+            <div key={l} style={{ background:'#0B0F14', borderRadius:8, padding:'8px 6px', textAlign:'center' }}>
               <div style={{ display:'flex', justifyContent:'center', marginBottom:3 }}>
                 {k==='work' ? <IconWork size={16} color={c}/> : k==='poa' ? <IconPOA size={16} color={c}/> : k==='rest'||k==='pause' ? <IconRest size={16} color={c}/> : <IconDrive size={16} color={c}/>}
               </div>
-              <div style={{ fontSize:10, color:'#64748B' }}>{l}</div>
+              <div style={{ fontSize:10, color:'#8B98A8' }}>{l}</div>
               <div style={{ fontSize:13, fontWeight:700, color:c }}>{fmtDur(v)}</div>
             </div>
           ))}
@@ -347,19 +363,19 @@ function ShiftModal({ date, shift, onSave, onClose }) {
         {/* Activities list */}
         <div style={{ marginBottom:12 }}>
           {acts.map(a => edit?.id === a.id ? (
-            <div key={a.id} style={{ display:'flex', flexWrap:'wrap', gap:6, alignItems:'center', background:'#0F172A', border:'1px solid #3B82F6', borderRadius:8, padding:'8px 10px', marginBottom:6 }}>
+            <div key={a.id} style={{ display:'flex', flexWrap:'wrap', gap:6, alignItems:'center', background:'#0B0F14', border:'1px solid #4DA3FF', borderRadius:8, padding:'8px 10px', marginBottom:6 }}>
               <div style={{ flex:'1 1 100%', minWidth:0 }}><ActivityPicker value={edit.type} onChange={t=>setEdit({ ...edit, type:t })} /></div>
-              <input style={{ ...S.input, width:90, flex:'1 0 90px' }} type="time" value={edit.start} onChange={e=>setEdit({ ...edit, start:e.target.value })} />
-              <input style={{ ...S.input, width:90, flex:'1 0 90px' }} type="time" value={edit.end} onChange={e=>setEdit({ ...edit, end:e.target.value })} />
+              <TimeField label="Od" value={edit.start} onChange={v=>setEdit({ ...edit, start:v })} />
+              <TimeField label="Do" value={edit.end} onChange={v=>setEdit({ ...edit, end:v })} />
               <button onClick={confirmEdit} title="Potvrdit" style={S.btn('green')}>✓</button>
               <button onClick={()=>setEdit(null)} title="Zrušit úpravu" style={S.btn('ghost')}>↺</button>
             </div>
           ) : (
-            <div key={a.id} style={{ ...S.row, background:'#0F172A', borderRadius:8, padding:'8px 10px', marginBottom:6 }}>
+            <div key={a.id} style={{ ...S.row, background:'#0B0F14', borderRadius:8, padding:'8px 10px', marginBottom:6 }}>
               <span style={{ display:'flex', alignItems:'center' }}>{TACHO_ICON[a.type]?.(20, ACT[a.type]?.color||'#fff')}</span>
               <span style={{ flex:1, fontSize:13 }}>{ACT[a.type]?.label}</span>
               <span style={{ color:'#94A3B8', fontSize:13 }}>{fmtTime(a.start)}–{fmtTime(a.end)}</span>
-              <span style={{ color:'#60A5FA', fontSize:12, marginLeft:8 }}>{fmtDur(a.end-a.start)}</span>
+              <span style={{ color:'#8CC4FF', fontSize:12, marginLeft:8 }}>{fmtDur(a.end-a.start)}</span>
               <button onClick={()=>startEdit(a)} title="Upravit" style={{ background:'none', border:'none', cursor:'pointer', fontSize:14, marginLeft:6 }}>✏️</button>
               <button onClick={()=>removeAct(a.id)} title="Smazat" style={{ background:'none', border:'none', color:'#EF4444', cursor:'pointer', fontSize:16, marginLeft:2 }}>✕</button>
             </div>
@@ -374,12 +390,12 @@ function ShiftModal({ date, shift, onSave, onClose }) {
         )}
 
         {/* Add activity */}
-        <div style={{ background:'#0F172A', borderRadius:10, padding:12, marginBottom:12 }}>
+        <div style={{ background:'#0B0F14', borderRadius:10, padding:12, marginBottom:12 }}>
           <div style={{ fontSize:13, fontWeight:600, marginBottom:8, color:'#94A3B8' }}>Přidat aktivitu</div>
           <div style={{ display:'flex', flexWrap:'wrap', gap:6, alignItems:'center' }}>
             <div style={{ flex:'1 1 100%', minWidth:0 }}><ActivityPicker value={newType} onChange={setNewType} /></div>
-            <input style={{ ...S.input, width:90, flex:'1 0 90px' }} type="time" value={newStart} onChange={e=>setNewStart(e.target.value)} />
-            <input style={{ ...S.input, width:90, flex:'1 0 90px' }} type="time" value={newEnd} onChange={e=>setNewEnd(e.target.value)} />
+            <TimeField label="Od" value={newStart} onChange={setNewStart} />
+            <TimeField label="Do" value={newEnd} onChange={setNewEnd} />
             <button onClick={addAct} style={S.btn('primary')}>+</button>
           </div>
         </div>
@@ -390,7 +406,7 @@ function ShiftModal({ date, shift, onSave, onClose }) {
         </div>
 
         <div style={{ display:'flex', gap:8 }}>
-          <button onClick={save} style={{ ...S.btn('primary'), flex:1 }}>💾 Uložit směnu</button>
+          <button onClick={save} style={{ ...S.btn('primary'), flex:1 }}>Uložit směnu</button>
           <button onClick={onClose} style={{ ...S.btn('ghost') }}>Zrušit</button>
         </div>
       </div>
@@ -415,16 +431,16 @@ function WeekView({ shifts, weekStart, onDayClick }) {
         const isToday = ds === dateStr(new Date())
         return (
           <div key={ds} onClick={() => onDayClick(ds, shift)}
-            style={{ ...S.card, cursor:'pointer', border: isToday ? '1px solid #3B82F6' : '1px solid transparent',
+            style={{ ...S.card, cursor:'pointer', border: isToday ? '1px solid #4DA3FF' : '1px solid transparent',
               transition: 'border-color 0.15s' }}>
             <div style={{ ...S.row, marginBottom: m ? 8 : 0 }}>
-              <div style={{ fontWeight: isToday?700:500, color: isToday?'#60A5FA':'#E2E8F0' }}>
+              <div style={{ fontWeight: isToday?700:500, color: isToday?'#8CC4FF':'#E2E8F0' }}>
                 {DAYS_CS[d.getDay()]} {d.getDate()}. {MONTHS_CS[d.getMonth()]}
               </div>
               {shift?.vehicle_reg && <span style={S.tag('#8B5CF6')}>{shift.vehicle_reg}</span>}
               {shift?.cycle_type === 'out' && <span style={S.tag('#F59E0B')}>OUT</span>}
               {shift?.cycle_type === 'bus' && <span style={S.tag('#06B6D4')}>BUS</span>}
-              <div style={{ marginLeft:'auto', color:'#64748B', fontSize:13, display:'flex', alignItems:'center', gap:4 }}>
+              <div style={{ marginLeft:'auto', color:'#8B98A8', fontSize:13, display:'flex', alignItems:'center', gap:4 }}>
                 {m ? <><IconDrive size={14} color="#64748B"/> {fmtDur(m.drive)}</> : '—'}
               </div>
             </div>
@@ -460,7 +476,7 @@ function MonthView({ shifts, monthStart, onDayClick }) {
     <div style={{ ...S.card, padding:10 }}>
       <div style={{ display:'grid', gridTemplateColumns:'repeat(7, minmax(0,1fr))', gap:4 }}>
         {['Po','Út','St','Čt','Pá','So','Ne'].map(d => (
-          <div key={d} style={{ textAlign:'center', fontSize:11, fontWeight:600, color:'#64748B', paddingBottom:4 }}>{d}</div>
+          <div key={d} style={{ textAlign:'center', fontSize:11, fontWeight:600, color:'#8B98A8', paddingBottom:4 }}>{d}</div>
         ))}
         {cells.map((d, i) => {
           if (!d) return <div key={`e${i}`} />
@@ -473,10 +489,10 @@ function MonthView({ shifts, monthStart, onDayClick }) {
           const weekend = d.getDay() === 0 || d.getDay() === 6
           return (
             <div key={ds} onClick={() => onDayClick(ds, shift)}
-              style={{ background:'#0F172A', borderRadius:8, minHeight:64, padding:'4px 4px 5px', cursor:'pointer',
-                border: isToday ? '1px solid #3B82F6' : m && m.drive > 9*60 ? '1px solid #EF444488' : '1px solid transparent',
+              style={{ background:'#0B0F14', borderRadius:8, minHeight:64, padding:'4px 4px 5px', cursor:'pointer',
+                border: isToday ? '1px solid #4DA3FF' : m && m.drive > 9*60 ? '1px solid #EF444488' : '1px solid transparent',
                 display:'flex', flexDirection:'column', gap:3, minWidth:0 }}>
-              <div style={{ fontSize:12, fontWeight: isToday?700:500, color: isToday ? '#60A5FA' : weekend ? '#64748B' : '#CBD5E1' }}>{d.getDate()}</div>
+              <div style={{ fontSize:12, fontWeight: isToday?700:500, color: isToday ? '#8CC4FF' : weekend ? '#64748B' : '#CBD5E1' }}>{d.getDate()}</div>
               {m && (
                 <>
                   <div style={{ display:'flex', flexWrap:'wrap', gap:2 }}>
@@ -484,8 +500,8 @@ function MonthView({ shifts, monthStart, onDayClick }) {
                   </div>
                   {m.drive > 0 && (
                     <div style={{ marginTop:'auto', fontSize:10, fontWeight:700, whiteSpace:'nowrap', overflow:'hidden',
-                      color: m.drive > 9*60 ? '#EF4444' : '#60A5FA', display:'flex', alignItems:'center', gap:2 }}>
-                      <IconDrive size={9} color={m.drive > 9*60 ? '#EF4444' : '#60A5FA'} />{shortDur(m.drive)}
+                      color: m.drive > 9*60 ? '#EF4444' : '#8CC4FF', display:'flex', alignItems:'center', gap:2 }}>
+                      <IconDrive size={9} color={m.drive > 9*60 ? '#EF4444' : '#8CC4FF'} />{shortDur(m.drive)}
                     </div>
                   )}
                 </>
@@ -507,18 +523,18 @@ function AETRDash({ shifts }) {
 
   return (
     <div style={S.card}>
-      <div style={{ fontWeight:700, marginBottom:12 }}>📊 Přehled AETR (posl. 7 dní)</div>
+      <div style={{ fontWeight:700, marginBottom:12 }}>Posledních 7 dní</div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:12 }}>
         {[
           ['Týdenní řízení', fmtDur(aetr.weekDrive), '/ 56h', aetr.weekDrive > 50*60 ? '#EF4444' : '#10B981', IconDrive],
           ['Max. nepřetržité', fmtDur(aetr.contDriveMax), '/ 4,5h', aetr.contDriveMax > 4*60 ? '#F59E0B' : '#10B981', IconDrive],
-          ['Zbývá řídit', fmtDur(aetr.driveLeft), 'tento týden', '#60A5FA', IconDrive],
+          ['Zbývá řídit', fmtDur(aetr.driveLeft), 'tento týden', '#8CC4FF', IconDrive],
           ['Týdenní práce', fmtDur(aetr.weekWork), 'celkem', '#8B5CF6', IconWork],
         ].map(([l,v,s,c,Icon]) => (
-          <div key={l} style={{ background:'#0F172A', borderRadius:10, padding:'10px 12px' }}>
-            <div style={{ fontSize:11, color:'#64748B', display:'flex', alignItems:'center', gap:4 }}><Icon size={13} color="#64748B"/> {l}</div>
+          <div key={l} style={{ background:'#0B0F14', borderRadius:10, padding:'10px 12px' }}>
+            <div style={{ fontSize:11, color:'#8B98A8', display:'flex', alignItems:'center', gap:4 }}><Icon size={13} color="#64748B"/> {l}</div>
             <div style={{ fontSize:18, fontWeight:700, color:c }}>{v}</div>
-            <div style={{ fontSize:11, color:'#475569' }}>{s}</div>
+            <div style={{ fontSize:11, color:'#8B98A8' }}>{s}</div>
           </div>
         ))}
       </div>
@@ -528,7 +544,7 @@ function AETRDash({ shifts }) {
           <div style={{ fontSize:12, color:'#94A3B8', display:'flex', alignItems:'center', gap:4 }}><IconDrive size={13} color="#94A3B8"/> Týdenní řízení</div>
           <div style={{ fontSize:12, color:'#94A3B8' }}>{weekPct}%</div>
         </div>
-        <div style={{ background:'#0F172A', borderRadius:4, height:8, overflow:'hidden' }}>
+        <div style={{ background:'#0B0F14', borderRadius:4, height:8, overflow:'hidden' }}>
           <div style={{ width:`${weekPct}%`, height:'100%', background: weekPct>90?'#EF4444':weekPct>75?'#F59E0B':'#10B981', transition:'width 0.4s' }} />
         </div>
       </div>
@@ -558,28 +574,271 @@ function exportCSV(shifts) {
   URL.revokeObjectURL(url)
 }
 
+// ─── RYCHLÝ ZÁPIS + HLÍDÁNÍ ───────────────────────────────────────────────────
+const DAYS_LONG_CS = ['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota']
+function fmtHM(mins) { mins = Math.max(0, Math.round(mins)); return `${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}` }
+function fmtClock(ms) { const d = new Date(ms); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` }
+
+// Rozdělí činnost [od, do] (ms) na úseky po dnech (minuty dne)
+function splitByDay(type, since, until) {
+  const out = []
+  let cur = since
+  while (cur < until) {
+    const d = new Date(cur)
+    const day0 = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+    const next = new Date(day0); next.setDate(next.getDate() + 1)
+    const segEnd = Math.min(until, next.getTime())
+    const start = Math.round((cur - day0.getTime()) / 60000)
+    const end = segEnd === next.getTime() ? 1440 : Math.round((segEnd - day0.getTime()) / 60000)
+    if (end > start) out.push({ date: dateStr(day0), act: { type, start, end, id: Date.now() + out.length } })
+    cur = segEnd
+  }
+  return out
+}
+
+// Zapíše činnost do směn (navazující stejnou činnost prodlouží)
+function addRecord(shifts, type, from, to) {
+  const updated = { ...shifts }
+  for (const { date, act } of splitByDay(type, from, to)) {
+    const s = updated[date] || { date, activities: [] }
+    const acts = [...(s.activities || [])].sort((a,b) => a.start - b.start)
+    const last = acts[acts.length - 1]
+    if (last && last.type === act.type && last.end === act.start) acts[acts.length - 1] = { ...last, end: act.end }
+    else acts.push(act)
+    updated[date] = { ...s, activities: acts.sort((a,b) => a.start - b.start) }
+  }
+  return updated
+}
+
+function allSegments(shifts) {
+  const segs = []
+  for (const [ds, s] of Object.entries(shifts)) {
+    const base = parseDate(ds).getTime()
+    for (const a of s.activities || []) segs.push({ type: a.type, from: base + a.start*60000, to: base + a.end*60000 })
+  }
+  return segs.sort((a,b) => a.from - b.from)
+}
+
+function overlapMin(g, a, b) { return Math.max(0, (Math.min(g.to, b) - Math.max(g.from, a)) / 60000) }
+
+// Stav podle zápisů: nepřetržité řízení, dnes (od posledního odpočinku ≥ 9 h), týden, 2 týdny
+function watchStatus(shifts, now) {
+  const segs = allSegments(shifts)
+  let cont = 0, firstPart = false, day = 0, restRun = 0
+  for (const g of segs) {
+    const dur = Math.max(0, (g.to - g.from) / 60000)
+    if (g.type === 'rest') {
+      restRun += dur; cont = 0; firstPart = false
+      if (restRun >= 9*60) day = 0
+      continue
+    }
+    restRun = 0
+    if (g.type === 'drive') { cont += dur; day += dur }
+    else if (g.type === 'break') {
+      if (dur >= 45 || (firstPart && dur >= 30)) { cont = 0; firstPart = false }
+      else if (dur >= 15) firstPart = true
+    }
+  }
+  const n = new Date(now)
+  const mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7))
+  const prevMon = new Date(mon); prevMon.setDate(prevMon.getDate() - 7)
+  let week = 0, prev = 0
+  for (const g of segs) if (g.type === 'drive') { week += overlapMin(g, mon.getTime(), Infinity); prev += overlapMin(g, prevMon.getTime(), mon.getTime()) }
+  return { cont, day, week, biweek: week + prev, firstPart, last: segs[segs.length - 1] || null }
+}
+
+const QUICK = {
+  drive: { label: 'Jízda',     color: '#4DA3FF', bg: '#123056', Icon: IconDrive },
+  break: { label: 'Pauza',     color: '#FFC54D', bg: '#3A2A05', Icon: IconRest  },
+  other: { label: 'Práce',     color: '#D3A8FF', bg: '#2E1A4A', Icon: IconWork  },
+  rest:  { label: 'Odpočinek', color: '#5EE0AE', bg: '#0D3A2A', Icon: IconRest  },
+}
+const barColor = p => p < 0.75 ? '#34D399' : p < 0.9 ? '#FFB020' : '#FF6B6B'
+const toHHMM = ms => fmtClock(ms)
+
+function StatCard({ title, value, pct, note }) {
+  return (
+    <div style={{ background:'#151B23', border:'1px solid #1F2934', borderRadius:14, padding:'12px 14px' }}>
+      <div style={{ fontSize:13, color:'#8B98A8' }}>{title}</div>
+      <div style={{ fontFamily:"'Barlow Condensed', sans-serif", fontSize:32, fontWeight:600, lineHeight:1.1, color: pct >= 1 ? '#FF6B6B' : '#E8EEF4' }}>{value}</div>
+      <div style={{ height:5, borderRadius:3, background:'#1C2530', marginTop:6 }}>
+        <div style={{ width:`${Math.min(100, pct*100)}%`, height:5, borderRadius:3, background:barColor(pct) }} />
+      </div>
+      <div style={{ fontSize:12, color:'#8B98A8', marginTop:4 }}>{note}</div>
+    </div>
+  )
+}
+
+// Spodní panel: zápis činnosti od–do
+function QuickAdd({ type, from, onSave, onClose }) {
+  const u = QUICK[type]
+  const now = Date.now()
+  const startMs = from ?? (now - 60*60000)
+  const endMs = startMs < now ? now : startMs + 60*60000
+  const [od, setOd] = useState(toHHMM(startMs))
+  const [doT, setDoT] = useState(toHHMM(endMs))
+
+  // Vypočte absolutní časy: "od" patří ke dni výchozího začátku, "do" může přejít přes půlnoc
+  function range() {
+    const base = new Date(startMs); base.setHours(0,0,0,0)
+    const [oh, om] = od.split(':').map(Number), [dh, dm] = doT.split(':').map(Number)
+    const f = base.getTime() + (oh*60 + om) * 60000
+    let t = base.getTime() + (dh*60 + dm) * 60000
+    if (t <= f) t += 24*3600000
+    return [f, t]
+  }
+  const [f, t] = range()
+  const dur = Math.round((t - f) / 60000)
+  function plus(min) { setDoT(toHHMM(f + min*60000)) }
+
+  const chip = { height:44, flex:'1 0 60px', borderRadius:10, border:'1px solid #263140', background:'#0B0F14', color:'#E8EEF4', fontSize:15, fontWeight:600, cursor:'pointer' }
+
+  return (
+    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'#000000aa', zIndex:100, display:'flex', alignItems:'flex-end', justifyContent:'center' }}>
+      <div onClick={e => e.stopPropagation()} style={{ background:'#151B23', borderRadius:'20px 20px 0 0', width:'100%', maxWidth:520, padding:'18px 18px 22px', borderTop:`3px solid ${u.color}` }}>
+        <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:16 }}>
+          <u.Icon size={28} color={u.color} />
+          <div style={{ fontSize:21, fontWeight:700, color:u.color }}>Zapsat: {u.label}</div>
+          <button onClick={onClose} aria-label="Zavřít" style={{ marginLeft:'auto', width:44, height:44, borderRadius:12, border:'1px solid #263140', background:'transparent', color:'#C9D3DE', fontSize:18, cursor:'pointer' }}>✕</button>
+        </div>
+        <div style={{ display:'grid', gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)', gap:10, marginBottom:12 }}>
+          <div style={{ display:'flex', flexDirection:'column', gap:4, minWidth:0 }}><span style={S.label}>Od</span>
+            <TimeField big label="Od" value={od} onChange={setOd} /></div>
+          <div style={{ display:'flex', flexDirection:'column', gap:4, minWidth:0 }}><span style={S.label}>Do</span>
+            <TimeField big label="Do" value={doT} onChange={setDoT} /></div>
+        </div>
+        <div style={{ display:'flex', flexWrap:'wrap', gap:8, marginBottom:14 }}>
+          {(type === 'break' ? [15, 30, 45] : type === 'rest' ? [9*60, 11*60, 24*60, 45*60] : [30, 60, 120, 270]).map(m => (
+            <button key={m} onClick={() => plus(m)} style={chip}>{m < 60 ? `${m} min` : `${m/60} h`.replace('.', ',')}</button>
+          ))}
+        </div>
+        <div style={{ fontSize:15, color:'#8B98A8', marginBottom:14 }}>
+          Délka: <b style={{ color:'#E8EEF4' }}>{fmtDur(dur)}</b>{t - f > 0 && new Date(t).getDate() !== new Date(f).getDate() ? ' · přes půlnoc' : ''}
+        </div>
+        <button onClick={() => onSave(type, f, t)} style={{ width:'100%', height:56, borderRadius:14, border:'none', background:u.color, color:'#0B0F14', fontSize:18, fontWeight:700, cursor:'pointer' }}>Uložit</button>
+      </div>
+    </div>
+  )
+}
+
+function HomeView({ shifts, now, onQuick, onDay, onCalendar, onMore }) {
+  const st = watchStatus(shifts, now)
+  const t = new Date(now)
+  const contLeft = 270 - st.cont
+  const pct = st.cont / 270
+  const last = st.last
+
+  let sub, subColor = '#8B98A8'
+  if (!last) sub = 'Zapiš první činnost'
+  else if (contLeft <= 0) { sub = 'Překročeno – nutná pauza!'; subColor = '#FF6B6B' }
+  else if (st.cont === 0) { sub = 'Pauza splněna, můžeš jet'; subColor = '#5EE0AE' }
+  else if (last.type === 'drive') { sub = `pauza nejpozději v ${fmtClock(last.to + contLeft*60000)}`; subColor = '#FFB020' }
+  else sub = `řízení od pauzy ${fmtDur(Math.round(st.cont))}`
+  const ring = pct >= 1 ? '#FF6B6B' : pct >= 0.9 ? '#FFB020' : '#4DA3FF'
+  const hint = st.firstPart && st.cont > 0 ? 'První část pauzy máš, stačí ještě 30 min' : null
+
+  const C = 2 * Math.PI * 104
+  const lastVeh = Object.keys(shifts).sort().reverse().map(k => shifts[k].vehicle_reg).find(Boolean)
+  const lastU = last && (QUICK[last.type] || { label: ACT[last.type]?.label, color: ACT[last.type]?.color })
+  const weekLeft = Math.min(56*60 - st.week, 90*60 - st.biweek)
+  const smallBtn = { flex:1, height:48, borderRadius:12, border:'1px solid #263140', background:'transparent', color:'#C9D3DE', fontSize:15, fontWeight:600, cursor:'pointer' }
+
+  return (
+    <div style={{ minHeight:'100dvh', padding:'18px 18px 14px', display:'flex', flexDirection:'column', gap:14 }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', minHeight:44 }}>
+        <div>
+          <div style={{ fontSize:13, color:'#8B98A8', letterSpacing:1, textTransform:'uppercase' }}>{DAYS_LONG_CS[t.getDay()]} {t.getDate()}. {t.getMonth()+1}.</div>
+          <div style={{ fontSize:17, fontWeight:600 }}>{lastVeh || 'AETR Deník'}</div>
+        </div>
+        <button onClick={onMore} aria-label="Menu" style={{ width:44, height:44, borderRadius:12, border:'1px solid #263140', background:'#151B23', color:'#C9D3DE', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+
+      <div style={{ display:'flex', alignItems:'center', gap:8, fontSize:15, color: lastU ? lastU.color : '#8B98A8' }}>
+        <span style={{ width:9, height:9, borderRadius:'50%', background: lastU ? lastU.color : '#4B5563' }} />
+        <span>{last ? `Poslední zápis: ${lastU.label} ${fmtClock(last.from)}–${fmtClock(last.to)}` : 'Zatím žádný zápis'}</span>
+      </div>
+
+      <div style={{ position:'relative', width:236, height:236, alignSelf:'center' }}>
+        <svg width="236" height="236" viewBox="0 0 236 236" aria-hidden="true">
+          <circle cx="118" cy="118" r="104" fill="none" stroke="#1C2530" strokeWidth="16" />
+          <circle cx="118" cy="118" r="104" fill="none" stroke={ring} strokeWidth="16" strokeLinecap="round" opacity={pct > 0.005 ? 1 : 0}
+            strokeDasharray={`${C * Math.min(1, Math.max(0, pct))} ${C}`} transform="rotate(-90 118 118)" style={{ transition:'stroke-dasharray 0.5s' }} />
+        </svg>
+        <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', textAlign:'center', padding:'0 30px' }}>
+          <span style={{ fontSize:14, color:'#8B98A8', letterSpacing:1.5, textTransform:'uppercase' }}>Do pauzy</span>
+          <span style={{ fontFamily:"'Barlow Condensed', sans-serif", fontSize:76, fontWeight:700, lineHeight:1, fontVariantNumeric:'tabular-nums' }}>{fmtHM(contLeft)}</span>
+          <span style={{ fontSize:14, color:subColor, fontWeight:600 }}>{sub}</span>
+        </div>
+      </div>
+      {hint && <div style={{ textAlign:'center', fontSize:14, color:'#FFC54D', marginTop:-6 }}>{hint}</div>}
+
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(2, minmax(0,1fr))', gap:10 }}>
+        <StatCard title="Zbývá dnes" value={fmtHM(9*60 - st.day)} pct={st.day / (9*60)} note="z 9 h řízení" />
+        <StatCard title="Zbývá týden" value={fmtHM(weekLeft)} pct={Math.max(st.week/(56*60), st.biweek/(90*60))} note={`z 56 h · 2 týdny ${fmtHM(st.biweek)}/90`} />
+      </div>
+
+      <div style={{ fontSize:13, color:'#8B98A8', letterSpacing:1.5, textTransform:'uppercase', marginBottom:-4 }}>Zapsat činnost</div>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(2, minmax(0,1fr))', gap:10 }}>
+        {Object.entries(QUICK).map(([k, u]) => (
+          <button key={k} onClick={() => onQuick(k)}
+            style={{ height:72, borderRadius:16, border:'1px solid #263140', background:'#151B23', color:u.color,
+              display:'flex', alignItems:'center', gap:10, padding:'0 14px', fontSize:19, fontWeight:600, cursor:'pointer', minWidth:0 }}>
+            <span style={{ display:'flex', flexShrink:0 }}><u.Icon size={30} color={u.color} /></span>
+            {u.label}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display:'flex', gap:10, marginTop:'auto' }}>
+        <button onClick={onDay} style={smallBtn}>Dnešní den</button>
+        <button onClick={onCalendar} style={smallBtn}>Kalendář</button>
+        <button onClick={onMore} style={smallBtn}>Více</button>
+      </div>
+    </div>
+  )
+}
+
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
 export default function App() {
   const [shifts, setShifts] = useState(() => loadFromLS())
+  const [now, setNow] = useState(() => Date.now())
+  const [view, setView] = useState('home')          // home | calendar | aetr | more
+  const [calMode, setCalMode] = useState('month')
   const [weekStart, setWeekStart] = useState(() => {
-    const d = new Date(); d.setDate(d.getDate() - d.getDay() + 1); return d
+    const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d
   })
   const [monthStart, setMonthStart] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [modal, setModal] = useState(null)
-  const [tab, setTab] = useState('week')
+  const [quick, setQuick] = useState(null)
 
-  function saveShift(shiftData) {
-    const updated = { ...shifts, [shiftData.date]: shiftData }
-    setShifts(updated)
-    saveToLS(updated)
-    setModal(null)
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30000)
+    const vis = () => setNow(Date.now())
+    document.addEventListener('visibilitychange', vis)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', vis) }
+  }, [])
+
+  function persist(s) { setShifts(s); saveToLS(s) }
+
+  // Nový zápis navazuje na konec posledního (pokud byl za posledních 24 h)
+  function openQuick(type) {
+    const last = allSegments(shifts).pop()
+    const from = last && Date.now() - last.to < 24*3600000 ? last.to : null
+    setQuick({ type, from })
   }
-
-  function deleteShift(date) {
-    const updated = { ...shifts }
-    delete updated[date]
-    setShifts(updated)
-    saveToLS(updated)
+  function saveQuick(type, f, t) {
+    if (t <= f) return
+    persist(addRecord(shifts, type, f, t))
+    setQuick(null); setNow(Date.now())
+  }
+  function openDay() {
+    const ds = dateStr(new Date())
+    setModal({ date: ds, shift: shifts[ds] })
+  }
+  function saveShift(shiftData) {
+    persist({ ...shifts, [shiftData.date]: shiftData })
     setModal(null)
   }
 
@@ -587,75 +846,75 @@ export default function App() {
     const d = new Date(weekStart); d.setDate(d.getDate() + i); return dateStr(d)
   })
 
+  const titles = { calendar: 'Kalendář', aetr: 'Přehled AETR', more: 'Více' }
+  const navBtn = { ...S.btn('ghost'), background:'#151B23', border:'1px solid #263140', minHeight:44 }
+  const menuItem = { ...S.card, width:'100%', display:'flex', alignItems:'center', gap:12, cursor:'pointer', color:'#E8EEF4', fontSize:17, fontWeight:600, textAlign:'left', minHeight:60 }
+
   return (
-    <div style={S.app}>
-      {/* Header */}
-      <div style={S.header}>
-        <div style={S.logo}>🚛 AETR Deník</div>
-        <div style={{ marginLeft:'auto', display:'flex', gap:8 }}>
-          <button onClick={() => exportCSV(shifts)} style={S.btn('green')}>⬇ CSV</button>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div style={{ display:'flex', gap:0, background:'#1E293B', borderBottom:'1px solid #334155', padding:'0 16px' }}>
-        {[['week','📅 Týden'],['month','📆 Měsíc'],['aetr','📊 AETR']].map(([k,l]) => (
-          <button key={k} onClick={()=>setTab(k)} style={{
-            padding:'10px 16px', background:'none', border:'none', cursor:'pointer',
-            color: tab===k?'#60A5FA':'#64748B', fontWeight:600, fontSize:14,
-            borderBottom: tab===k?'2px solid #60A5FA':'2px solid transparent'
-          }}>{l}</button>
-        ))}
-      </div>
-
-      {/* Content */}
-      <div style={{ padding: '16px', maxWidth: 600, margin: '0 auto' }}>
-        {tab === 'week' && (
-          <>
-            {/* Week navigation */}
-            <div style={{ ...S.row, justifyContent:'space-between', marginBottom:12 }}>
-              <button onClick={()=>{ const d=new Date(weekStart); d.setDate(d.getDate()-7); setWeekStart(d) }} style={S.btn('ghost')}>‹ Předchozí</button>
-              <div style={{ fontWeight:600, fontSize:14 }}>
-                {weekStart.getDate()}. {MONTHS_CS[weekStart.getMonth()]} — {weekDays[6] && (() => { const e=parseDate(weekDays[6]); return `${e.getDate()}. ${MONTHS_CS[e.getMonth()]} ${e.getFullYear()}` })()}
-              </div>
-              <button onClick={()=>{ const d=new Date(weekStart); d.setDate(d.getDate()+7); setWeekStart(d) }} style={S.btn('ghost')}>Následující ›</button>
-            </div>
-            <WeekView
-              shifts={shifts}
-              weekStart={weekStart}
-              onDayClick={(date, shift) => setModal({ date, shift })}
-            />
-          </>
-        )}
-        {tab === 'month' && (
-          <>
-            {/* Month navigation */}
-            <div style={{ ...S.row, justifyContent:'space-between', marginBottom:12 }}>
-              <button onClick={()=>setMonthStart(new Date(monthStart.getFullYear(), monthStart.getMonth()-1, 1))} style={S.btn('ghost')}>‹ Předchozí</button>
-              <div style={{ fontWeight:600, fontSize:14, textTransform:'capitalize' }}>
-                {MONTHS_NOM_CS[monthStart.getMonth()]} {monthStart.getFullYear()}
-              </div>
-              <button onClick={()=>setMonthStart(new Date(monthStart.getFullYear(), monthStart.getMonth()+1, 1))} style={S.btn('ghost')}>Následující ›</button>
-            </div>
-            <MonthView
-              shifts={shifts}
-              monthStart={monthStart}
-              onDayClick={(date, shift) => setModal({ date, shift })}
-            />
-          </>
-        )}
-        {tab === 'aetr' && <AETRDash shifts={shifts} />}
-      </div>
-
-      {/* Modal */}
-      {modal && (
-        <ShiftModal
-          date={modal.date}
-          shift={modal.shift}
-          onSave={saveShift}
-          onClose={() => setModal(null)}
-        />
+    <div style={{ ...S.app, maxWidth:520, margin:'0 auto' }}>
+      {view === 'home' && (
+        <HomeView shifts={shifts} now={now} onQuick={openQuick} onDay={openDay}
+          onCalendar={() => setView('calendar')} onMore={() => setView('more')} />
       )}
+
+      {view !== 'home' && (
+        <>
+          <div style={{ ...S.header, background:'#0B0F14', borderBottom:'1px solid #1F2934' }}>
+            <button onClick={() => setView(view === 'aetr' ? 'more' : 'home')} aria-label="Zpět" style={{ ...navBtn, padding:'0 14px', fontSize:18 }}>‹</button>
+            <div style={{ fontSize:19, fontWeight:700 }}>{titles[view]}</div>
+          </div>
+          <div style={{ padding:16 }}>
+            {view === 'more' && (
+              <>
+                <button onClick={() => setView('aetr')} style={menuItem}><IconDrive size={24} color="#4DA3FF" /> Přehled AETR (7 dní)</button>
+                <button onClick={() => setView('calendar')} style={menuItem}><IconRest size={24} color="#5EE0AE" /> Kalendář a týden</button>
+                <button onClick={openDay} style={menuItem}><IconWork size={24} color="#D3A8FF" /> Dnešní den, tankování, vozidlo</button>
+                <button onClick={() => exportCSV(shifts)} style={menuItem}><IconPOA size={24} color="#8B98A8" /> Export do CSV</button>
+              </>
+            )}
+
+            {view === 'aetr' && <AETRDash shifts={shifts} />}
+
+            {view === 'calendar' && (
+              <>
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:6, marginBottom:12, background:'#151B23', padding:4, borderRadius:12, border:'1px solid #1F2934' }}>
+                  {[['month','Měsíc'],['week','Týden']].map(([k,l]) => (
+                    <button key={k} onClick={() => setCalMode(k)} style={{ height:40, borderRadius:9, border:'none', cursor:'pointer', fontWeight:600, fontSize:15,
+                      background: calMode===k ? '#123056' : 'transparent', color: calMode===k ? '#FFFFFF' : '#8B98A8' }}>{l}</button>
+                  ))}
+                </div>
+
+                {calMode === 'week' && (
+                  <>
+                    <div style={{ ...S.row, justifyContent:'space-between', marginBottom:12 }}>
+                      <button aria-label="Předchozí týden" onClick={()=>{ const d=new Date(weekStart); d.setDate(d.getDate()-7); setWeekStart(d) }} style={navBtn}>‹</button>
+                      <div style={{ fontWeight:600, fontSize:15 }}>
+                        {weekStart.getDate()}. {MONTHS_CS[weekStart.getMonth()]} — {(() => { const e=parseDate(weekDays[6]); return `${e.getDate()}. ${MONTHS_CS[e.getMonth()]}` })()}
+                      </div>
+                      <button aria-label="Další týden" onClick={()=>{ const d=new Date(weekStart); d.setDate(d.getDate()+7); setWeekStart(d) }} style={navBtn}>›</button>
+                    </div>
+                    <WeekView shifts={shifts} weekStart={weekStart} onDayClick={(date, shift) => setModal({ date, shift })} />
+                  </>
+                )}
+
+                {calMode === 'month' && (
+                  <>
+                    <div style={{ ...S.row, justifyContent:'space-between', marginBottom:12 }}>
+                      <button aria-label="Předchozí měsíc" onClick={()=>setMonthStart(new Date(monthStart.getFullYear(), monthStart.getMonth()-1, 1))} style={navBtn}>‹</button>
+                      <div style={{ fontWeight:600, fontSize:15, textTransform:'capitalize' }}>{MONTHS_NOM_CS[monthStart.getMonth()]} {monthStart.getFullYear()}</div>
+                      <button aria-label="Další měsíc" onClick={()=>setMonthStart(new Date(monthStart.getFullYear(), monthStart.getMonth()+1, 1))} style={navBtn}>›</button>
+                    </div>
+                    <MonthView shifts={shifts} monthStart={monthStart} onDayClick={(date, shift) => setModal({ date, shift })} />
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </>
+      )}
+
+      {quick && <QuickAdd type={quick.type} from={quick.from} onSave={saveQuick} onClose={() => setQuick(null)} />}
+      {modal && <ShiftModal date={modal.date} shift={modal.shift} onSave={saveShift} onClose={() => setModal(null)} />}
     </div>
   )
 }
